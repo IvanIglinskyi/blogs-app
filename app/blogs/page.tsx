@@ -15,19 +15,25 @@ const BlogList = async ({ searchParams }: BlogsPageProps) => {
   const filteredBlogs = title ? blogs.filter(blog => blog.title.includes(title)) : blogs
   return (
     <>
+    <div className="max-w-2xl mx-auto p-6">
+    <h2 className="text-2xl font-bold mb-4">Blogs</h2>
+    <div className="mb-4">
       <form action={searchBlogs}>
         <input type="text" name="title" defaultValue={title} />
-        <button type="submit">Search</button>
+        <button type="submit" className="text-blue-600 hover:underline">Search</button>
       </form>
-      <ul>
+      </div>
+      <ul className="space-y-2">
         {[...filteredBlogs].sort((a, b) => b.likes - a.likes).map(blog => (
-          <li key={blog.id}>
-            <Link href={`/blogs/${blog.id}`}>{blog.title}</Link>
-            {blog.author}
-            {blog.url}
+          <li key={blog.id} className="border rounded p-3 hover:bg-gray-50">
+            <Link href={`/blogs/${blog.id}`}  className="text-blue-600 hover:underline">{blog.title}</Link>
+            <p className="text-sm text-gray-500">{blog.author}</p>
+            <p className="text-sm text-gray-500">{blog.url}</p>
+            <p className="text-sm text-gray-500">{blog.likes}</p>
           </li>
         ))}
       </ul>
+    </div>
     </>
   )
 }

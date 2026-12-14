@@ -1,10 +1,12 @@
 import type { NextConfig } from "next";
-
+import createMDX from '@next/mdx'
+/** @type {import('next').NextConfig} */
 const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
   },
+  pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -17,4 +19,11 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+
+
+
+const withMDX = createMDX({
+  extension: /\.(md|mdx)$/,
+})
+export default withMDX(nextConfig)
+

@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer } from "drizzle-orm/pg-core"
+import { pgTable, serial, text, integer, boolean } from "drizzle-orm/pg-core"
 import { relations } from "drizzle-orm"
 
 export const blogs = pgTable("blogs", {
@@ -14,6 +14,8 @@ export const users = pgTable("users", {
     id: serial("id").primaryKey(),
     username: text("username").notNull().unique(),
     name: text("name").notNull(),
+    passwordHash: text("password_hash").notNull().default(""),
+    apiToken: text("api_token").notNull().default(""),
   })
 
   export const usersRelations = relations(users, ({ many }) => ({
@@ -26,3 +28,21 @@ export const users = pgTable("users", {
       references: [users.id],
     }),
   }))
+
+export const readingList = pgTable("reading_list", {
+  id: serial("id").primaryKey(),
+  blogId: integer("blog_id").references(() => blogs.id),
+  userId: integer("user_id").references(() => users.id),
+  read: boolean("read").notNull().default(false),
+})
+
+export const readingListRelations = relations(readingList, ({ one }) => ({
+  blog: one(blogs, {
+    fields: [readingList.blogId],
+    references: [blogs.id],
+  }),
+  user: one(users, {
+    fields: [readingList.userId],
+    references: [users.id],
+  }),
+}))

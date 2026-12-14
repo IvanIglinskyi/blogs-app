@@ -1,8 +1,12 @@
+import { Suspense } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { getUserWithBlogs } from "../../services/users"
 
-const UserPage = async ({ params }: { params: Promise<{ id: string }> }) => {
+type UserPageProps = { params: Promise<{ id: string }> }
+
+// Читає params, тому живе всередині <Suspense>, а не блокує prerender сторінки
+const UserDetails = async ({ params }: UserPageProps) => {
   const { id } = await params
   const user = await getUserWithBlogs(Number(id))
 
@@ -24,6 +28,14 @@ const UserPage = async ({ params }: { params: Promise<{ id: string }> }) => {
         ))}
       </ul>
     </div>
+  )
+}
+
+const UserPage = ({ params }: UserPageProps) => {
+  return (
+    <Suspense fallback={<p>Loading user...</p>}>
+      <UserDetails params={params} />
+    </Suspense>
   )
 }
 export default UserPage
