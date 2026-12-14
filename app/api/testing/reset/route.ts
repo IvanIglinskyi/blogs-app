@@ -8,8 +8,9 @@ export async function DELETE() {
             { status: 403 },
           )
     }
-    await db.delete(users)
-    await db.delete(blogs)
+    
     await db.delete(readingList)
+    await db.delete(blogs)
+    await db.delete(users)
     return new Response("Reset complete", { status: 200 })
 }

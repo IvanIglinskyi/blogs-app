@@ -6,7 +6,7 @@ import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useNotification } from "@/app/components/NotificationContext"
 const NewBlog = () => {
-  const [state, formAction] = useActionState(createBlog, { error: "" })
+  const [state, formAction] = useActionState(createBlog, { error: "", success: false })
   const [values, setValues] = useState({ title: "", author: "", url: "" })
   const router = useRouter()
   const { showNotification } = useNotification()
@@ -41,7 +41,7 @@ const NewBlog = () => {
               <input type="text" name="url" required  minLength={5} defaultValue={values?.url} onChange={handleChange} />
             </label>
           </div>
-          <button type="submit" className="text-blue-600 hover:underline">Create</button>
+          <button type="submit" data-testid="create-blog-button" className="text-blue-600 hover:underline">Create</button>
           {state?.error && <p className="text-red-500">{state.error}</p>}
         </form>
       </div>

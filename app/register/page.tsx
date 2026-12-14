@@ -1,8 +1,11 @@
 "use client"
-import { registerUser } from "../actions/users"
+import { registerUser, type RegisterState } from "../actions/users"
 import { useActionState } from "react"
+
+const initialState: RegisterState = { error: "" }
+
 export default function RegisterPage() {
-  const [state, formAction] = useActionState(registerUser, { error: "" })
+  const [state, formAction] = useActionState(registerUser, initialState)
   return (
     <div>
       <h2>Register</h2>
@@ -10,28 +13,37 @@ export default function RegisterPage() {
         <div>
           <label>
             Username
-            <input type="text" name="username" required  minLength={4}/>
+            <input type="text" name="username" required />
           </label>
+          {state.error && state.field === "username" && (
+            <p data-testid="username-error" style={{ color: "red" }}>{state.error}</p>
+          )}
         </div>
         <div>
           <label>
             Name
-            <input type="text" name="name" required minLength={4}/>
+            <input type="text" name="name" required />
           </label>
         </div>
         <div>
           <label>
             Password
-            <input type="password" name="password" required minLength={4}/>
+            <input type="password" name="password" required />
           </label>
         </div>
         <div>
           <label>
-            Password Confirmation
-            <input type="password" name="passwordConfirmation" required minLength={4}/>
+            Confirm Password
+            <input type="password" name="passwordConfirmation" required />
           </label>
+          {state.error && state.field === "passwordConfirmation" && (
+            <p data-testid="passwordConfirm-error" style={{ color: "red" }}>{state.error}</p>
+          )}
         </div>
-        <button type="submit">Register</button>
+        {state.error && !state.field && (
+          <p style={{ color: "red" }}>{state.error}</p>
+        )}
+        <button data-testid="register-button" type="submit">Register</button>
       </form>
     </div>
   )
