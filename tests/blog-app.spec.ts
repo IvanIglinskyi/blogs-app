@@ -6,6 +6,38 @@ test.describe("Blog Application", () => {
     await resetDatabase()
   })
 
+  // Діагностика: при падінні показуємо, які data-testid продубльовані в DOM,
+  // чи прихована котрась копія, і в якому предку вона лежить
+  test.afterEach(async ({ page }, testInfo) => {
+    if (testInfo.status === testInfo.expectedStatus) return
+    try {
+      const duplicates = await page.evaluate(() => {
+        const byId = new Map<string, Element[]>()
+        document.querySelectorAll("[data-testid]").forEach((el) => {
+          const id = el.getAttribute("data-testid")!
+          byId.set(id, [...(byId.get(id) ?? []), el])
+        })
+        const describe = (el: Element) => {
+          const path: string[] = []
+          let node: Element | null = el
+          while (node && path.length < 8) {
+            const hidden = node.hasAttribute("hidden") || getComputedStyle(node).display === "none"
+            path.push(node.tagName.toLowerCase() + (node.id ? `#${node.id}` : "") + (hidden ? "[HIDDEN]" : ""))
+            node = node.parentElement
+          }
+          return path.join(" < ")
+        }
+        return [...byId]
+          .filter(([, els]) => els.length > 1)
+          .map(([id, els]) => ({ id, copies: els.map(describe) }))
+      })
+      console.log(`[diagnostics] "${testInfo.title}" url=${page.url()} duplicates=${JSON.stringify(duplicates)}`)
+      await testInfo.attach("page.html", { body: await page.content(), contentType: "text/html" })
+    } catch (error) {
+      console.log(`[diagnostics] failed to collect: ${error}`)
+    }
+  })
+
   test.describe("Authentication", () => {
     test("user can register", async ({ page }) => {
       await page.goto("/register")

@@ -1,6 +1,6 @@
 import { Page } from "@playwright/test"
 
-const baseUrl = "http://localhost:3000"
+const baseUrl = process.env.BASE_URL ?? "http://localhost:3000"
 
 export const resetDatabase = async () => {
   const response = await fetch(`${baseUrl}/api/testing/reset`, {

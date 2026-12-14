@@ -4,6 +4,8 @@ import dotenv from "dotenv"
 // Load .env.test in CI, otherwise .env.local
 dotenv.config({ path: process.env.CI ? ".env.test" : ".env.local", quiet: true })
 
+const baseURL = process.env.BASE_URL ?? "http://localhost:3000"
+
 export default defineConfig({
   testDir: "./tests",
   // tests share the same database, so they can not be run in parallel
@@ -11,13 +13,13 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? "html" : "list",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL,
     trace: "retain-on-failure",
   },
   webServer: {
     // У CI тестуємо зібраний застосунок: next dev нестабільний для e2e (ліниві компіляції, dev-валідація)
     command: process.env.CI ? "npm run build && npm run start" : "npm run dev",
-    url: "http://localhost:3000",
+    url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 300_000,
     env: {
