@@ -1,25 +1,21 @@
-const blogs = [
-    { id: 1, title: "nest.js utilizes React Server Components", author: "John Doe", url : "https://nextjs.org",likes: 0 },
-    { id: 2, title: "next.js is built on top of React", author: "Jane Doe", url : "https://nextjs.org",likes: 0 },
-    { id: 3, title: "next.js supports both static and dynamic rendering", author: "John Doe", url : "https://nextjs.org",likes: 0 },
-  ]
+import { eq } from "drizzle-orm"
+import { db } from "../../db"
+import { blogs } from "../../db/schema"
   
-  let nextId = 4
-  
-  export const getBlogs = () => {
-    return blogs
+  export const getBlogs = async () => {
+    return db.query.blogs.findMany()
   }
   
-  export const addBlog = (title: string, author: string, url: string) => {
-    blogs.push({ id: nextId++, title, author, url, likes: 0 })
+  export const addBlog = async (title: string, author: string, url: string) => {
+    return db.insert(blogs).values({ title, author, url, likes: 0 })
   }
-  export const getBlogById = (id: number) => {
-    return blogs.find(blog => blog.id === id)
+  export const getBlogById = async (id: number) => {
+    return db.query.blogs.findFirst({ where: eq(blogs.id, id) })
   }
-  export const likeBlog = (id: number) => {
-    const blog = blogs.find(blog => blog.id === id)
+  export const likeBlog = async (id: number) => {
+    const blog = await db.query.blogs.findFirst({ where: eq(blogs.id, id) })
     if (blog) {
-        blog.likes++
+        return await db.update(blogs).set({ likes: blog.likes + 1 }).where(eq(blogs.id, id)).returning({ id: blogs.id, likes: blogs.likes } )
     }
-    
+    return null
   }

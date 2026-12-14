@@ -11,7 +11,7 @@ type BlogsPageProps = {
 
 const BlogList = async ({ searchParams }: BlogsPageProps) => {
   const { title } = await searchParams
-  const blogs = getBlogs()
+  const blogs  = await getBlogs()
   const filteredBlogs = title ? blogs.filter(blog => blog.title.includes(title)) : blogs
   return (
     <>
