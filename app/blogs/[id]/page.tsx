@@ -1,8 +1,11 @@
+import { Suspense } from "react"
 import { notFound } from "next/navigation"
 import { getBlogById } from "../../services/blogs"
 import { likeBlog } from "../../actions/blogs"
 
-const BlogPage = async ({params}: {params: Promise<{id: string}>}) => {
+type BlogPageProps = {params: Promise<{id: string}>}
+
+const BlogDetails = async ({params}: BlogPageProps) => {
     const {id} = await params
     const blog = getBlogById(Number(id))
     if (!blog) {
@@ -19,6 +22,14 @@ const BlogPage = async ({params}: {params: Promise<{id: string}>}) => {
                 <button type="submit" name="id" value={id}>Like</button>
             </form>
         </div>
+    )
+}
+
+const BlogPage = ({params}: BlogPageProps) => {
+    return (
+        <Suspense fallback={<p>Loading blog...</p>}>
+            <BlogDetails params={params} />
+        </Suspense>
     )
 }
 export default BlogPage
