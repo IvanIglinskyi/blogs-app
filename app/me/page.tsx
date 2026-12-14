@@ -1,11 +1,13 @@
 import { Suspense } from "react"
 import { redirect } from "next/navigation"
+import { connection } from "next/server"
 import { getCurrentUser } from "../services/session"
 import { generateNewToken } from "../actions/users"
 import { getReadingList, getBlogById } from "../services/blogs"
 import { markBlogAsRead } from "../actions/blogs"
 
 async function MePageList() {
+    await connection()
     const user = await getCurrentUser()
     if (!user) {
         redirect("/login")
